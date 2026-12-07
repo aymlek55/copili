@@ -1,0 +1,6 @@
+build/
+/copili.elf
+.sdk/
+.sdk-src/
+__pycache__/
+*.pyc

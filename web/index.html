@@ -1,0 +1,1794 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>copili by Ailuxy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='9' width='15' height='14' rx='3' fill='%231d5fd0'/%3E%3Crect x='17.5' y='9' width='6' height='14' rx='3' fill='%23d98300'/%3E%3Crect x='25' y='9' width='6' height='14' rx='3' fill='%2307896d'/%3E%3C/svg%3E">
+<style>
+/* copili by Ailuxy: one self-contained page, no external files.
+   Colour carries meaning: blue = game, amber = update, teal = DLC, red = failure. Everything else is neutral. */
+:root{
+  --bg:#e8ecef; --surface:#ffffff; --sunk:#f1f4f6; --ink:#14202b; --ink2:#3b4c5c; --mute:#5b6d7f;
+  --rule:#c9d2d9; --rule2:#e1e7ec;
+  --base:#1d5fd0; --base-t:#dbe7fb; --update:#d98300; --update-t:#fbeacd; --dlc:#07896d; --dlc-t:#d1eee6;
+  --bad:#c42b2b; --bad-t:#f7dcdc; --on-kind:#ffffff; --btn:#14202b; --btn-ink:#ffffff; --focus:#1d5fd0;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e141a; --surface:#161e27; --sunk:#1b2530; --ink:#e7edf2; --ink2:#bccad6; --mute:#8a9bab;
+    --rule:#2c3946; --rule2:#232e3a;
+    --base:#7aa8ff; --base-t:#1f3050; --update:#f2b14a; --update-t:#40321a; --dlc:#4fd1ab; --dlc-t:#173b36;
+    --bad:#ff8585; --bad-t:#4a2326; --on-kind:#0e141a; --btn:#e7edf2; --btn-ink:#0e141a; --focus:#7aa8ff;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.45 "Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums}
+h1,h2,h3,p,dl,dd,dt,ul{margin:0;padding:0}
+h2{font-size:18px;font-weight:700;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.k-base{--kc:var(--base);--kt:var(--base-t)}
+.k-update{--kc:var(--update);--kt:var(--update-t)}
+.k-dlc{--kc:var(--dlc);--kt:var(--dlc-t)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+@media (min-width:720px){.wrap{padding:0 28px}}
+
+/* header */
+.top{padding:20px 0 16px}
+.top-in{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;font-size:20px;font-weight:700;letter-spacing:-.015em}
+.mark{display:block;margin-right:10px}
+.brand .by{font-weight:400}
+.mark .m1{fill:var(--base)} .mark .m2{fill:var(--update)} .mark .m3{fill:var(--dlc)}
+.ver{margin-left:10px;font-size:13px;font-weight:400;color:var(--mute);letter-spacing:0}
+.title{min-width:0}
+.credit{margin-top:3px;padding-left:44px;font-size:12.5px;line-height:1.3;color:var(--mute)}
+.where{font-size:13px;color:var(--mute)}
+
+/* buttons and fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;
+  font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:4px;cursor:pointer}
+.btn:hover{background:var(--sunk)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{width:100%;min-height:50px;font-size:16px;color:var(--btn-ink);background:var(--btn);border-color:var(--btn)}
+.btn.primary:hover{opacity:.9}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--ink2);text-decoration:underline;font-weight:500;padding:0 8px}
+.btn.solid{color:var(--btn-ink);background:var(--btn);border-color:var(--btn)}
+.btn.solid:hover{background:var(--btn);opacity:.9}
+a.btn{text-decoration:none}
+.btn.icon{width:40px;padding:0}
+.btn svg{display:block}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.field{margin-top:12px}
+.field label{display:block;margin-bottom:4px;font-size:13px;font-weight:600}
+.search{-webkit-appearance:none;appearance:none}
+.field input,.field select,.search{width:100%;height:40px;padding:0 10px;color:var(--ink);background:var(--surface);
+  border:1px solid var(--rule);border-radius:4px}
+.field input:focus,.field select:focus,.search:focus{outline:2px solid var(--focus);outline-offset:1px;border-color:transparent}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 96px;grid-column-gap:10px}
+.pair.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.hint{margin-top:6px;font-size:12.5px;color:var(--mute)}
+
+/* run panel */
+.last{display:flex;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:10px 14px;background:var(--surface);
+  border:1px solid var(--rule);border-radius:6px;color:var(--ink2)}
+.last p{flex:1 1 240px;margin-right:12px}
+.lost{margin-bottom:12px;padding:10px 14px;border:1px solid var(--bad);border-radius:6px;background:var(--bad-t);color:var(--ink)}
+.fatal{margin:8px 0 16px;padding:18px;border:1px solid var(--bad);border-radius:6px;background:var(--bad-t)}
+.fatal h2{margin-bottom:6px}
+.run{margin-bottom:20px;padding:18px 20px 14px;background:var(--surface);border:1px solid var(--rule);border-radius:6px}
+.run-head{display:flex;align-items:flex-start}
+.pct{flex:none;min-width:2.5ch;margin-right:18px;font-size:48px;line-height:1;font-weight:300;letter-spacing:-.04em}
+.run-title{flex:1 1 auto;min-width:0;padding-top:2px}
+.run-title h2{font-size:20px}
+.run-now{margin-top:2px;color:var(--ink2);overflow-wrap:anywhere}
+.run-actions{flex:none;margin-left:12px}
+.tape{display:flex;height:26px;margin:16px 0 8px}
+.seg{position:relative;flex:1 1 0;min-width:4px;margin-right:2px;overflow:hidden;border-radius:3px;background:var(--kt)}
+.seg:last-child{margin-right:0}
+.seg i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--kc)}
+.seg.running i{background-image:linear-gradient(135deg,rgba(255,255,255,.34) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.34) 50%,rgba(255,255,255,.34) 75%,transparent 75%);
+  background-size:16px 16px;animation:stripes .8s linear infinite}
+.seg.verifying i{animation:pulse 1s ease-in-out infinite}
+.seg.skipped{background:radial-gradient(circle,var(--kc) 1.3px,transparent 1.7px) 0 0/6px 6px,var(--kt)}
+.seg.failed{background:repeating-linear-gradient(135deg,var(--bad) 0,var(--bad) 3px,var(--bad-t) 3px,var(--bad-t) 6px)}
+.seg.cancelled,.seg.not_run{opacity:.5}
+@keyframes stripes{to{background-position:16px 0}}
+@keyframes pulse{50%{opacity:.55}}
+.legend{display:flex;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;margin-right:16px}
+.legend b{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:2px;background:var(--kc)}
+.legend .l-skip b{background:radial-gradient(circle,var(--ink2) 1.2px,transparent 1.6px) 0 0/5px 5px,var(--sunk);border:1px solid var(--rule)}
+.legend .l-fail b{background:repeating-linear-gradient(135deg,var(--bad) 0,var(--bad) 2px,var(--bad-t) 2px,var(--bad-t) 4px)}
+.run-line{margin-top:10px;color:var(--ink2)}
+.run-fail{margin-top:10px;padding:10px 12px;border-radius:4px;background:var(--bad-t);border:1px solid var(--bad);overflow-wrap:anywhere}
+.run-fail p+p{margin-top:4px}
+.more{margin-top:12px;border-top:1px solid var(--rule2)}
+.more summary{padding:10px 0;font-weight:600;cursor:pointer}
+.flist{max-height:340px;overflow:auto;margin-bottom:8px;border:1px solid var(--rule2);border-radius:4px}
+.fi{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;padding:7px 10px;border-bottom:1px solid var(--rule2)}
+.fi:last-child{border-bottom:0}
+.fi .ico{padding-top:2px;color:var(--mute)}
+.fi .nm{min-width:0;overflow-wrap:anywhere}
+.fi .st{display:block;font-size:12.5px;color:var(--mute)}
+.fi .sz{padding-left:12px;font-size:13px;color:var(--mute);white-space:nowrap}
+.fi.s-failed .ico,.fi.s-failed .st{color:var(--bad)}
+.fi.s-done .ico{color:var(--ink)}
+.fi .dot{display:inline-block;width:10px;height:10px;margin:3px;border:2px solid var(--mute);border-radius:50%}
+.fi.s-running .dot{border-color:var(--ink);border-top-color:transparent;animation:spin .8s linear infinite}
+.fi.s-verifying .dot{border-color:var(--ink);animation:pulse 1s ease-in-out infinite}
+.log{max-height:240px;overflow:auto;padding:8px 10px;margin-bottom:8px;font-size:12.5px;line-height:1.5;color:var(--ink2);
+  background:var(--sunk);border-radius:4px;overflow-wrap:anywhere}
+.log div+div{margin-top:2px}
+.check-only{display:flex;align-items:center;margin:0 0 8px;font-size:13px;color:var(--ink2)}
+.check-only input{margin:0 8px 0 0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* downloads to this device: the run panel again, with a Download button on every file */
+.dl-list{max-height:460px;overflow:auto;margin-top:14px;border:1px solid var(--rule2);border-radius:4px}
+.dl-row{display:grid;grid-template-columns:4px minmax(0,1fr) auto auto;grid-column-gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--rule2)}
+.dl-row:last-child{border-bottom:0}
+.dl-sw{align-self:stretch;border-radius:2px;background:var(--kc)}
+.dl-txt{min-width:0}
+.dl-txt b{display:block;overflow-wrap:anywhere}
+.dl-file{display:block;margin-top:1px;font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mute);overflow-wrap:anywhere}
+.dl-st{display:block;margin-top:3px;font-size:12.5px;color:var(--ink2)}
+.dl-row.s-sending .dl-st{color:var(--ink);font-weight:600}
+.dl-row.s-partial .dl-st{color:var(--bad)}
+.dl-bar{display:block;height:4px;margin-top:6px;border-radius:2px;background:var(--kt);overflow:hidden}
+.dl-bar i{display:block;width:0;height:100%;background:var(--kc)}
+.dl-size{font-size:13px;color:var(--mute);white-space:nowrap}
+.dl-get{min-height:36px;padding:0 14px;white-space:nowrap}
+.dl-help{margin-top:10px;padding:10px 12px;border-radius:4px;background:var(--sunk);color:var(--ink2)}
+.pane-note{margin-top:12px;color:var(--ink2)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);grid-row-gap:16px;align-items:start}
+.side{display:contents}
+@media (min-width:1100px){
+  .layout{grid-template-columns:minmax(0,1fr) 372px;grid-column-gap:28px}
+  .side{display:block;align-self:stretch}
+}
+
+/* matrix */
+.matrix{background:var(--surface);border:1px solid var(--rule);border-radius:6px}
+.m-head{padding:16px 16px 0}
+.m-sub{margin-top:2px;font-size:13px;color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;padding:6px 16px 14px}
+.tools>*{margin-top:8px;margin-right:8px}
+.search{flex:1 1 200px;width:auto;min-width:0}
+.note{margin:0 16px 12px;padding:8px 10px;border-radius:4px;background:var(--sunk);font-size:13px;color:var(--ink2)}
+.thead,.r-main{display:grid;grid-template-columns:36px minmax(0,1fr) auto 40px;align-items:center;padding:0 8px 0 12px}
+.thead{position:sticky;top:0;z-index:2;min-height:50px;background:var(--sunk);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.th-title{font-size:13px;color:var(--mute)}
+.cells{display:grid;grid-template-columns:repeat(3,124px);grid-column-gap:6px}
+.th{display:flex;align-items:center;min-height:44px;padding:6px 8px;text-align:left;background:transparent;border:0;border-radius:4px;cursor:pointer}
+.th:hover,.th.on,.th.part{background:var(--kt)}
+.th:disabled{opacity:.45;cursor:default}
+.th b{display:block;font-size:14px}
+.th .cnt{margin-left:6px;font-weight:400;color:var(--mute)}
+.row{border-bottom:1px solid var(--rule2)}
+.row:last-child{border-bottom:0}
+.r-main{min-height:62px;padding-top:6px;padding-bottom:6px}
+.row:hover>.r-main{background:var(--sunk)}
+.r-name{min-width:0;padding:0 10px 0 4px}
+.r-name .n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
+.r-name .m{display:block;margin-top:1px;font-size:12.5px;color:var(--mute)}
+.r-name .m span+span{margin-left:10px}
+.chk,.cell,.th,.item{position:relative}
+.chk{display:flex;align-items:center;justify-content:center;width:36px;height:36px;cursor:pointer}
+.r-main>.chk{--kc:var(--ink)}
+input.v{position:absolute;opacity:0;width:100%;height:100%;margin:0;left:0;top:0;cursor:pointer}
+.box{position:relative;flex:none;width:18px;height:18px;border:2px solid var(--kc);border-radius:4px;background:transparent}
+.box::after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid var(--on-kind);border-width:0 2px 2px 0;
+  transform:rotate(45deg);opacity:0}
+.on>.box,.part>.box,.is-on .box{background:var(--kc)}
+.on>.box::after,.is-on .box::after{opacity:1}
+.part>.box::after{opacity:1;left:3px;top:5px;width:8px;height:0;border-width:0 0 2px 0;transform:none}
+input.v:focus-visible+.box{outline:2px solid var(--focus);outline-offset:2px}
+input.v:disabled{cursor:default}
+.cell{display:flex;align-items:center;min-height:46px;padding:6px 8px;border-radius:4px;cursor:pointer}
+.cell.on,.cell.part{background:var(--kt)}
+.cell:hover{background:var(--kt)}
+.c-txt{min-width:0;margin-left:9px;line-height:1.2}
+.c-k{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.c-v{display:block;font-size:14px;font-weight:600}
+.c-s{display:block;margin-top:1px;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell.none{justify-content:center;color:var(--mute);cursor:default}
+.cell.none:hover{background:transparent}
+.cell.bad{color:var(--bad);cursor:default}
+.cell.bad:hover{background:transparent}
+.cell.bad svg{flex:none}
+.chev{display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;color:var(--mute);background:transparent;border:0;border-radius:4px;cursor:pointer}
+.chev:hover{background:var(--rule2);color:var(--ink)}
+.chev svg{transition:transform .12s}
+.chev[aria-expanded="true"] svg{transform:rotate(90deg)}
+.r-detail{padding:2px 12px 12px 48px;background:var(--sunk)}
+.item{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;min-height:40px;padding:4px 8px;border-radius:4px;cursor:pointer}
+.item:hover{background:var(--kt)}
+.item .chk{width:30px;height:30px}
+.item.bad{cursor:default;color:var(--bad)}
+.item.bad:hover{background:transparent}
+.i-main{min-width:0}
+.i-main b{display:block;font-size:14px;overflow-wrap:anywhere}
+.i-main span{display:block;font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+.i-size{padding-left:12px;font-size:13px;color:var(--mute);white-space:nowrap}
+.state{padding:44px 24px;text-align:center;color:var(--ink2)}
+.state h3{margin-bottom:6px;font-size:17px;color:var(--ink)}
+.state p{max-width:46ch;margin:0 auto}
+.state .btn{margin-top:16px}
+.spin{display:inline-block;width:22px;height:22px;margin-bottom:12px;border:3px solid var(--rule);border-top-color:var(--ink);border-radius:50%;animation:spin .8s linear infinite}
+
+/* destination and summary */
+.dest,.summary{padding:16px;background:var(--surface);border:1px solid var(--rule)}
+.dest{border-radius:6px}
+.summary{border-radius:6px}
+@media (min-width:1100px){
+  .summary{position:sticky;top:16px;margin-top:16px}
+}
+.seg-ctl{display:flex;margin-top:12px}
+.seg-ctl button{flex:1 1 0;min-height:40px;padding:0 4px;font-size:14px;font-weight:600;white-space:nowrap;color:var(--ink);background:var(--surface);
+  border:1px solid var(--rule);margin-left:-1px;cursor:pointer}
+.seg-ctl button:first-child{margin-left:0;border-radius:4px 0 0 4px}
+.seg-ctl button:last-child{border-radius:0 4px 4px 0}
+.seg-ctl button[aria-pressed="true"]{color:var(--btn-ink);background:var(--btn);border-color:var(--btn);position:relative}
+@media (max-width:440px){
+  /* four choices do not fit in one row on a phone: two by two */
+  .seg-ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:6px}
+  .seg-ctl button,.seg-ctl button:first-child,.seg-ctl button:last-child{margin-left:0;border-radius:4px;font-size:15px}
+}
+.drive{display:flex;align-items:flex-start;margin-top:8px;padding:10px 12px;border:1px solid var(--rule);border-radius:4px;cursor:pointer}
+.drive input{margin:3px 10px 0 0;accent-color:var(--btn)}
+.drive.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.drive.off{opacity:.6;cursor:default}
+.d-main{min-width:0}
+.d-main b{display:block}
+.d-main span{display:block;font-size:13px;color:var(--mute)}
+.d-main .d-warn{color:var(--bad)}
+.btn.small{min-height:34px;margin-top:10px;padding:0 12px;font-weight:500}
+.test{margin-top:16px}
+.test-msg{margin-top:8px;font-size:13.5px;overflow-wrap:anywhere}
+.test-msg.ok{color:var(--ink)}
+.test-msg.bad{color:var(--bad)}
+.opts{margin-top:16px;padding-top:4px;border-top:1px solid var(--rule2)}
+.opt{display:flex;align-items:flex-start;margin-top:12px;cursor:pointer}
+.opt input{flex:none;margin:3px 10px 0 0;accent-color:var(--btn)}
+.opt small{display:block;margin-top:1px;font-size:12.5px;color:var(--mute)}
+.kinds{display:block}
+.kline{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--rule2)}
+.kline dt{display:flex;align-items:center}
+.kline dt::before{content:"";width:10px;height:10px;margin-right:9px;border-radius:2px;background:var(--kc)}
+.kline dd{color:var(--ink2)}
+.kline dd b{margin-right:12px;color:var(--ink)}
+.total{margin-top:14px;font-size:30px;font-weight:300;line-height:1.15;letter-spacing:-.025em}
+.total small{display:block;margin-top:2px;font-size:14px;font-weight:400;letter-spacing:0;color:var(--mute)}
+.warn{margin-top:10px;padding:8px 10px;border-radius:4px;background:var(--bad-t);border:1px solid var(--bad);font-size:13.5px}
+.btn.primary{margin-top:14px}
+.why{min-height:1.2em}
+.why.bad{color:var(--bad)}
+.jump{display:none;min-height:30px;margin-left:4px;padding:0 6px;font-size:inherit}
+@media (max-width:1099px){.jump{display:inline-flex}}
+@media (max-width:1099px){
+  .summary{position:sticky;bottom:0;z-index:5;margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-width:1px 0 0;border-radius:0}
+  .kinds{display:none}
+  .total{margin-top:0;font-size:22px}
+  .btn.primary{margin-top:10px;min-height:46px}
+  .hint.why{margin-top:4px}
+}
+@media (min-width:720px) and (max-width:1099px){
+  /* tablets and narrow windows: the page gutter is 28px here, so the bar reaches the screen edges again */
+  .summary{margin:0 -28px;padding-left:28px;padding-right:28px}
+}
+
+/* narrow screens: each row becomes a block with its three cells underneath */
+@media (max-width:719px){
+  .thead{display:none}
+  .r-main{grid-template-columns:36px minmax(0,1fr) 40px;grid-row-gap:6px;padding-top:10px;padding-bottom:10px}
+  .cells{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .chev{grid-column:3;grid-row:1}
+  .search{flex:1 1 calc(100% - 56px)}
+  #rescan{order:1}
+  #sel-all,#sel-none{order:2;flex:1 1 0;margin-right:8px;padding:0 8px;white-space:nowrap}
+  #sel-none{margin-right:0}
+  .c-k{position:static;width:auto;height:auto;overflow:visible;clip:auto;display:block;font-size:11.5px;color:var(--mute)}
+  .cell{min-height:58px}
+  .cell.none .c-k{display:none}
+  /* box and kind name on the first line, then the size and version across the whole cell, so a
+     size such as "640.0 MB" never wraps in a cell that is only a third of a phone's width */
+  label.cell{display:grid;grid-template-columns:18px minmax(0,1fr);grid-column-gap:6px;align-content:center;align-items:center;padding:6px 7px}
+  label.cell .c-txt{display:contents}
+  label.cell .box{grid-column:1;grid-row:1}
+  label.cell .c-k{grid-column:2;grid-row:1}
+  label.cell .c-v{grid-column:1/-1;grid-row:2;white-space:nowrap}
+  label.cell .c-s{grid-column:1/-1;grid-row:3}
+  .r-detail{padding-left:12px}
+  .pct{font-size:38px}
+  .field input,.field select,.search,.dlg input{font-size:16px}
+  .run-head{flex-wrap:wrap}
+  .run-actions{margin:10px 0 0;width:100%}
+  .run-actions .btn{width:100%}
+  .run-actions .btn+.btn{margin-top:8px}
+  .dl-row{grid-template-columns:4px minmax(0,1fr) auto;grid-template-areas:"sw txt txt" "sw size get";grid-row-gap:8px}
+  .dl-sw{grid-area:sw}
+  .dl-txt{grid-area:txt}
+  .dl-size{grid-area:size}
+  .dl-get{grid-area:get}
+}
+.foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:26px;padding-bottom:36px;font-size:13px;color:var(--mute)}
+.foot p{margin-right:16px}
+.foot .net-note{flex:0 0 100%;margin:0 0 14px;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--sunk);color:var(--ink2)}
+
+/* dialog */
+.scrim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,14,20,.6)}
+.dlg{width:100%;max-width:420px;padding:22px;background:var(--surface);border:1px solid var(--rule);border-radius:8px}
+.dlg h2{margin-bottom:8px}
+.dlg p{color:var(--ink2)}
+.dlg .field{margin-top:14px}
+.dlg-actions{display:flex;justify-content:flex-end;margin-top:20px}
+.dlg-actions .btn{margin-left:10px}
+.dlg-actions .btn.primary{width:auto;min-height:40px;margin-top:0;font-size:inherit;padding:0 18px}
+.dlg-err{margin-top:8px;color:var(--bad);font-size:13.5px}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+noscript p{padding:20px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="title">
+      <h1 class="brand">
+        <svg class="mark" width="34" height="20" viewBox="0 0 34 20" aria-hidden="true" focusable="false">
+          <rect class="m1" x="0" y="0" width="17" height="20" rx="3.5"/>
+          <rect class="m2" x="19" y="0" width="6" height="20" rx="3"/>
+          <rect class="m3" x="27" y="0" width="7" height="20" rx="3"/>
+        </svg>
+        <span class="name">copili <span class="by">by Ailuxy</span></span><span class="ver" id="ver"></span>
+      </h1>
+      <p class="credit" id="credit">made by Ailuxy -shura-</p>
+    </div>
+    <div class="where" id="where"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <noscript><p>This page needs JavaScript to talk to the console.</p></noscript>
+  <div class="fatal" id="fatal" role="alert" hidden></div>
+  <div class="lost" id="lost" role="status" hidden>Lost contact with the console. The backup keeps running there, and this page keeps trying to reconnect. If the console's network dropped, its address may have changed: the notification on the console shows the new one.</div>
+
+  <div class="last" id="last" hidden>
+    <p id="last-text"></p>
+    <button type="button" class="btn" id="last-show">Show details</button>
+  </div>
+
+  <section class="run" id="run" aria-label="Backup progress" hidden>
+    <div class="run-head">
+      <div class="pct" id="run-pct" aria-hidden="true">0%</div>
+      <div class="run-title">
+        <h2 id="run-state">Preparing</h2>
+        <p class="run-now" id="run-now"></p>
+      </div>
+      <div class="run-actions">
+        <button type="button" class="btn danger" id="run-cancel">Cancel backup</button>
+        <button type="button" class="btn" id="run-close" hidden>Close</button>
+      </div>
+    </div>
+    <div class="tape" id="tape" role="img" aria-label="Progress of every file"></div>
+    <div class="legend" id="legend"></div>
+    <p class="run-line" id="run-line"></p>
+    <p class="hint" id="run-hint">The backup runs on the console. You can close this page and come back later.</p>
+    <div class="run-fail" id="run-fail" role="alert" hidden></div>
+    <details class="more" id="run-files">
+      <summary>Files</summary>
+      <label class="check-only" id="only-wrap" hidden><input type="checkbox" id="only-problems">Show only the files that failed</label>
+      <div class="flist" id="flist"></div>
+    </details>
+    <details class="more" id="run-log">
+      <summary>Log</summary>
+      <div class="log" id="log"></div>
+    </details>
+  </section>
+
+  <section class="run" id="dl" aria-label="Download to this device" hidden>
+    <div class="run-head">
+      <div class="pct" id="dl-pct" aria-hidden="true">0%</div>
+      <div class="run-title">
+        <h2 id="dl-state">Ready to download</h2>
+        <p class="run-now" id="dl-now"></p>
+      </div>
+      <div class="run-actions">
+        <button type="button" class="btn solid" id="dl-all">Download all</button>
+        <button type="button" class="btn" id="dl-close">Close</button>
+      </div>
+    </div>
+    <div class="tape" id="dl-tape" role="img" aria-label="Progress of every file"></div>
+    <div class="legend" id="dl-legend"></div>
+    <p class="run-line" id="dl-line" role="status"></p>
+    <p class="hint" id="dl-hint">Press Download next to a file, or Download all to get them one after another. Your browser saves them, usually in its Downloads folder. Keep this page open until they are done.</p>
+    <div class="dl-help" id="dl-help" role="status" hidden></div>
+    <div class="run-fail" id="dl-lost" role="alert" hidden>Lost contact with the console. This page keeps trying to reconnect. A download that is already running goes on.</div>
+    <div class="dl-list" id="dl-list"></div>
+  </section>
+
+  <div class="layout">
+    <section class="matrix" aria-labelledby="h-what">
+      <div class="m-head">
+        <h2 id="h-what">What to back up</h2>
+        <p class="m-sub" id="m-sub">Reading the console&rsquo;s storage&hellip;</p>
+      </div>
+      <div class="tools">
+        <input class="search" id="q" type="search" placeholder="Search by name or title ID" aria-label="Search titles"
+               autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="button" class="btn" id="sel-all">Select everything</button>
+        <button type="button" class="btn" id="sel-none">Clear selection</button>
+        <button type="button" class="btn icon" id="rescan" aria-label="Rescan the console" title="Rescan the console"></button>
+      </div>
+      <div class="note" id="hidden-note" hidden></div>
+      <div class="thead" id="thead" hidden>
+        <span></span>
+        <span class="th-title">Title</span>
+        <div class="cells">
+          <button type="button" class="th k-base" data-kind="base" aria-pressed="false"><span class="box"></span><span class="c-txt"><b>Game<span class="cnt" id="tc-base"></span></b><span class="c-s" id="th-base"></span></span></button>
+          <button type="button" class="th k-update" data-kind="update" aria-pressed="false"><span class="box"></span><span class="c-txt"><b>Update<span class="cnt" id="tc-update"></span></b><span class="c-s" id="th-update"></span></span></button>
+          <button type="button" class="th k-dlc" data-kind="dlc" aria-pressed="false"><span class="box"></span><span class="c-txt"><b>DLC<span class="cnt" id="tc-dlc"></span></b><span class="c-s" id="th-dlc"></span></span></button>
+        </div>
+        <span></span>
+      </div>
+      <div id="rows"></div>
+    </section>
+
+    <div class="side">
+      <section class="dest" aria-labelledby="h-dest">
+        <h2 id="h-dest">Save to</h2>
+        <div class="seg-ctl" id="seg" role="group" aria-label="Destination type">
+          <button type="button" data-type="usb" aria-pressed="true">USB drive</button>
+          <button type="button" data-type="ftp" aria-pressed="false">FTP server</button>
+          <button type="button" data-type="http" aria-pressed="false">HTTP server</button>
+          <button type="button" data-type="dl" aria-pressed="false">This device</button>
+        </div>
+
+        <div id="pane-usb">
+          <div id="drives"></div>
+          <button type="button" class="btn small" id="usb-refresh">Refresh drives</button>
+          <div class="field"><label for="f-usb-folder">Folder on the drive</label>
+            <input id="f-usb-folder" type="text" placeholder="PS4_PKG_BACKUP" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        </div>
+
+        <div id="pane-ftp" hidden>
+          <div class="pair">
+            <div class="field"><label for="f-ftp-host">Server address</label>
+              <input id="f-ftp-host" type="text" inputmode="decimal" placeholder="192.168.1.50" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+            <div class="field"><label for="f-ftp-port">Port</label>
+              <input id="f-ftp-port" type="text" inputmode="numeric" placeholder="21" autocomplete="off"></div>
+          </div>
+          <div class="pair even">
+            <div class="field"><label for="f-ftp-user">User name</label>
+              <input id="f-ftp-user" type="text" placeholder="anonymous" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+            <div class="field"><label for="f-ftp-pass">Password</label>
+              <input id="f-ftp-pass" type="password" autocomplete="new-password"></div>
+          </div>
+          <div class="field"><label for="f-ftp-folder">Folder on the server</label>
+            <input id="f-ftp-folder" type="text" placeholder="PS4_PKG_BACKUP" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+          <p class="hint">Use the server&rsquo;s IP address. The payload speaks plain FTP, without encryption.</p>
+        </div>
+
+        <div id="pane-http" hidden>
+          <div class="field"><label for="f-http-url">Upload address</label>
+            <input id="f-http-url" type="text" inputmode="url" placeholder="http://192.168.1.50:8080/upload" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+          <div class="field"><label for="f-http-method">Upload method</label>
+            <select id="f-http-method"><option value="PUT">PUT (most servers)</option><option value="POST">POST</option></select></div>
+          <div class="pair even">
+            <div class="field"><label for="f-http-user">User name</label>
+              <input id="f-http-user" type="text" placeholder="optional" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+            <div class="field"><label for="f-http-pass">Password</label>
+              <input id="f-http-pass" type="password" placeholder="optional" autocomplete="new-password"></div>
+          </div>
+          <p class="hint">Use the server&rsquo;s IP address and plain http://. Files are uploaded under this address, in one folder per game if that option is on.</p>
+        </div>
+
+        <div id="pane-dl" hidden>
+          <p class="pane-note">The selected .pkg files are sent from the console to the phone or PC you are using now. Your browser saves them, usually in its Downloads folder.</p>
+          <p class="hint">Make sure this device has room for the whole selection. A big game takes a while, especially over Wi-Fi. If a download breaks off, your browser can usually resume it.</p>
+        </div>
+
+        <div class="test" id="test-wrap">
+          <button type="button" class="btn" id="test">Test connection</button>
+          <p class="test-msg" id="test-msg" role="status"></p>
+        </div>
+
+        <div class="opts" id="opts-wrap">
+          <label class="opt"><input type="checkbox" id="o-folder"><span>Put each game in its own folder</span></label>
+          <label class="opt"><input type="checkbox" id="o-verify"><span>Check every copy after saving<small>USB compares a checksum. FTP and HTTP compare the file size.</small></span></label>
+          <label class="opt"><input type="checkbox" id="o-skip"><span>Skip files that are already there<small>Same name and same size.</small></span></label>
+        </div>
+      </section>
+
+      <section class="summary" aria-labelledby="h-sum">
+        <h2 id="h-sum" class="sr">Your selection</h2>
+        <dl class="kinds">
+          <div class="kline k-base"><dt>Games</dt><dd id="s-base"></dd></div>
+          <div class="kline k-update"><dt>Updates</dt><dd id="s-update"></dd></div>
+          <div class="kline k-dlc"><dt>DLC</dt><dd id="s-dlc"></dd></div>
+        </dl>
+        <p class="total" id="total">Nothing selected</p>
+        <p class="warn" id="warn" role="alert" hidden></p>
+        <button type="button" class="btn primary" id="start" disabled>Start backup</button>
+        <p class="hint why" id="why" role="status"></p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <p class="net-note" id="net-note" role="status" hidden></p>
+  <p>Copies the original .pkg files unchanged. Nothing is converted or re-signed.</p>
+  <button type="button" class="btn quiet" id="quit">Stop payload</button>
+</footer>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <h2 id="dlg-title"></h2>
+    <p id="dlg-body"></p>
+    <div class="field" id="dlg-field" hidden><label for="dlg-input" id="dlg-label"></label><input id="dlg-input" type="password" autocomplete="off"></div>
+    <p class="dlg-err" id="dlg-err" role="alert" hidden></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="dlg-cancel">Cancel</button>
+      <button type="button" class="btn primary" id="dlg-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------ helpers */
+  var KINDS = ['base', 'update', 'dlc'];
+  var KIND_NAME = {base: 'Game', update: 'Update', dlc: 'DLC'};
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var ICONS = {
+    check: 'M5 12.5l4.5 4.5L19 7.5',
+    x: 'M6 6l12 12M18 6L6 18',
+    chev: 'M9 5l7 7-7 7',
+    refresh: 'M20 12a8 8 0 1 1-2.7-6M20 3.5V9h-5.5',
+    warn: 'M12 3.5l9.5 16.5h-19zM12 10v4.5M12 17.4v.1',
+    skip: 'M6 5.5l8 6.5-8 6.5zM18 5.5v13'
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function trim(s) { return String(s).replace(/^\s+|\s+$/g, ''); }
+
+  function append(node, kids) {
+    if (kids === undefined || kids === null || kids === false) return;
+    if (Object.prototype.toString.call(kids) !== '[object Array]') kids = [kids];
+    for (var i = 0; i < kids.length; i++) {
+      var c = kids[i];
+      if (c === undefined || c === null || c === false) continue;
+      node.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c)));
+    }
+  }
+  /* Builds elements with textContent only: names that come from the console can never be treated as HTML. */
+  function el(tag, props, kids) {
+    var node = document.createElement(tag);
+    if (props) {
+      for (var k in props) {
+        if (!props.hasOwnProperty(k)) continue;
+        var v = props[k];
+        if (v === undefined || v === null || v === false) continue;
+        if (k === 'class') node.className = v;
+        else if (k === 'text') node.textContent = v;
+        else if (k.slice(0, 2) === 'on') node.addEventListener(k.slice(2), v);
+        else node.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    append(node, kids);
+    return node;
+  }
+  function icon(name, size) {
+    var s = document.createElementNS(SVGNS, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('width', size || 16);
+    s.setAttribute('height', size || 16);
+    s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('focusable', 'false');
+    var p = document.createElementNS(SVGNS, 'path');
+    p.setAttribute('d', ICONS[name]);
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', 'currentColor');
+    p.setAttribute('stroke-width', '2.2');
+    p.setAttribute('stroke-linecap', 'round');
+    p.setAttribute('stroke-linejoin', 'round');
+    s.appendChild(p);
+    return s;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function fmtSize(n) {
+    if (!(n >= 0)) return '';
+    var units = ['B', 'KB', 'MB', 'GB', 'TB'], i = 0, v = n;
+    while (v >= 1024 && i < 4) { v /= 1024; i++; }
+    return (i === 0 ? String(v) : v.toFixed(1)) + ' ' + units[i];
+  }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function fmtClock(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return (h ? h + ':' + pad2(m) : String(m)) + ':' + pad2(s);
+  }
+  function fmtLeft(sec) {
+    if (sec < 0) return '';
+    if (sec < 60) return 'less than a minute';
+    var m = Math.round(sec / 60);
+    if (m < 60) return plural(m, 'minute', 'minutes');
+    var h = Math.floor(m / 60);
+    m = m % 60;
+    return plural(h, 'hour', 'hours') + (m ? ' ' + m + ' min' : '');
+  }
+  function isIPv4(s) {
+    var m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
+    if (!m) return false;
+    for (var i = 1; i <= 4; i++) if (+m[i] > 255) return false;
+    return true;
+  }
+  function sumSize(list) { var n = 0; for (var i = 0; i < list.length; i++) n += list[i].size; return n; }
+  
+  function webStore(kind) {
+    return {
+      get: function (k) { try { return window[kind].getItem(k); } catch (e) { return null; } },
+      set: function (k, v) { try { window[kind].setItem(k, v); } catch (e) { /* private mode */ } }
+    };
+  }
+  var local = webStore('localStorage'), session = webStore('sessionStorage');
+
+  /* ------------------------------------------------------------ state */
+  var S = {
+    info: null, stopped: false,
+    titles: [], byKey: {}, sel: {}, hidden: 0, filter: '', libState: 'loading', libError: '',
+    drives: null,
+    dest: {type: 'usb', usb: '', folder: 'PS4_PKG_BACKUP', host: '', port: '', user: '', pass: '',
+           ftpFolder: 'PS4_PKG_BACKUP', url: '', method: 'PUT', hUser: '', hPass: ''},
+    opts: {per_game: true, verify: true, skip_existing: true},
+    job: null, runOpen: false, lost: false, starting: false, testing: false, cancelling: false,
+    startError: '', scrollToRun: false, pin: session.get('pkgbk.pin') || '',
+    /* direct download to this device: open = the panel is showing, queue = files still to start for "Download all",
+       cur = the file the queue is waiting for, seen = the console has started sending it */
+    dl: {open: false, data: null, sig: '', timer: 0, lost: false, queue: [], cur: -1, seen: false, t0: 0,
+         hist: [], scroll: false, rows: [], tape: []}
+  };
+  var BASE_TITLE = document.title;
+
+  function savePrefs() {
+    var d = {}, k;
+    for (k in S.dest) if (S.dest.hasOwnProperty(k) && k !== 'pass' && k !== 'hPass') d[k] = S.dest[k];
+    local.set('pkgbk.v1', JSON.stringify({dest: d, opts: S.opts}));
+  }
+  function loadPrefs() {
+    var raw = local.get('pkgbk.v1'), p, k;
+    if (!raw) return;
+    try { p = JSON.parse(raw); } catch (e) { return; }
+    if (!p || typeof p !== 'object') return;
+    if (p.dest) {
+      for (k in S.dest) {
+        if (S.dest.hasOwnProperty(k) && k !== 'pass' && k !== 'hPass' && typeof p.dest[k] === 'string') S.dest[k] = p.dest[k];
+      }
+    }
+    if (p.opts) for (k in S.opts) if (S.opts.hasOwnProperty(k) && typeof p.opts[k] === 'boolean') S.opts[k] = p.opts[k];
+    if (['usb', 'ftp', 'http', 'dl'].indexOf(S.dest.type) < 0) S.dest.type = 'usb';
+    if (S.dest.method !== 'POST') S.dest.method = 'PUT';
+  }
+
+  /* ------------------------------------------------------------ talking to the payload */
+  function rawApi(method, path, body, timeout, cb) {
+    var x = new XMLHttpRequest();
+    x.open(method, path, true);
+    x.timeout = timeout || 30000;
+    x.setRequestHeader('X-PKGBK', '1');
+    if (S.pin) x.setRequestHeader('X-Pin', S.pin);
+    var has = body !== null && body !== undefined;
+    if (has) x.setRequestHeader('Content-Type', 'application/json');
+    x.onload = function () {
+      var data = null;
+      try { data = JSON.parse(x.responseText); } catch (e) { /* not JSON */ }
+      cb(null, x.status, data);
+    };
+    x.onerror = function () { cb(true, 0, null); };
+    x.ontimeout = function () { cb(true, 0, null); };
+    x.send(has ? JSON.stringify(body) : null);
+  }
+  /* Several requests can be refused at once: ask for the PIN once, then let them all retry. */
+  var pinWaiters = null;
+  function needPin(retry) {
+    if (pinWaiters) { pinWaiters.push(retry); return; }
+    pinWaiters = [retry];
+    askPin(S.pin ? 'That PIN is not right. Try again.' : '', function (pin) {
+      var waiting = pinWaiters;
+      pinWaiters = null;
+      if (pin !== null) { S.pin = pin; session.set('pkgbk.pin', pin); }
+      for (var i = 0; i < waiting.length; i++) waiting[i](pin !== null);
+    });
+  }
+  /* Same as rawApi, but deals with the PIN when the payload wants one. */
+  function api(method, path, body, timeout, cb) {
+    var used = S.pin;
+    rawApi(method, path, body, timeout, function (err, status, data) {
+      if (err || status !== 401) { cb(err, status, data); return; }
+      var again = function (ok) { if (ok) api(method, path, body, timeout, cb); else cb(err, status, data); };
+      if (S.pin !== used) again(true); else needPin(again);
+    });
+  }
+
+  /* ------------------------------------------------------------ dialogs */
+  var dlgOpen = null;
+  function dialog(o, done) {
+    var scrim = $('scrim'), input = $('dlg-input'), prev = document.activeElement;
+    $('dlg-title').textContent = o.title;
+    $('dlg-body').textContent = o.body || '';
+    $('dlg-field').hidden = !o.input;
+    $('dlg-label').textContent = o.input || '';
+    input.value = '';
+    $('dlg-err').hidden = !o.error;
+    $('dlg-err').textContent = o.error || '';
+    $('dlg-ok').textContent = o.ok || 'OK';
+    $('dlg-cancel').textContent = o.cancel || 'Cancel';
+    $('dlg-cancel').hidden = !!o.noCancel;
+    $('dlg-ok').className = 'btn primary';
+    scrim.hidden = false;
+    function close(result) {
+      scrim.hidden = true;
+      dlgOpen = null;
+      $('dlg-ok').onclick = $('dlg-cancel').onclick = null;
+      if (prev && prev.focus) try { prev.focus(); } catch (e) { /* gone */ }
+      done(result);
+    }
+    dlgOpen = function () { close(o.input ? null : false); };
+    $('dlg-ok').onclick = function () { close(o.input ? input.value : true); };
+    $('dlg-cancel').onclick = dlgOpen;
+    setTimeout(function () { (o.input ? input : $('dlg-ok')).focus(); }, 0);
+  }
+  function askPin(error, done) {
+    dialog({title: 'Enter the PIN', body: 'This payload was built with a PIN.', input: 'PIN', ok: 'Unlock', error: error}, done);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!dlgOpen) return;
+    if (e.key === 'Escape' || e.keyCode === 27) dlgOpen();
+    else if ((e.key === 'Enter' || e.keyCode === 13) && e.target === $('dlg-input')) $('dlg-ok').click();
+  });
+
+  /* ------------------------------------------------------------ the library (matrix) */
+  function ingest(d) {
+    var old = S.sel;
+    S.sel = {}; S.byKey = {}; S.titles = [];
+    for (var i = 0; i < d.titles.length; i++) {
+      var t = d.titles[i];
+      var vm = {tid: t.tid, name: t.name || t.tid, storage: t.storage, items: t.items,
+                kinds: {base: [], update: [], dlc: []}, ok: {base: [], update: [], dlc: []}, shown: true, refs: {}, built: false};
+      for (var j = 0; j < t.items.length; j++) {
+        var it = t.items[j];
+        vm.kinds[it.kind].push(it);
+        if (it.ok) vm.ok[it.kind].push(it);
+        S.byKey[it.key] = {it: it, vm: vm};
+        if (old[it.key] && it.ok) S.sel[it.key] = true;
+      }
+      vm.valid = vm.ok.base.concat(vm.ok.update, vm.ok.dlc);
+      vm.search = (vm.name + ' ' + vm.tid).toLowerCase();
+      S.titles.push(vm);
+    }
+    S.hidden = d.hidden || 0;
+  }
+
+  function stateOf(list) {
+    if (!list.length) return 'na';
+    var n = 0;
+    for (var i = 0; i < list.length; i++) if (S.sel[list[i].key]) n++;
+    return n === 0 ? 'off' : (n === list.length ? 'on' : 'part');
+  }
+  function setList(list, on) {
+    for (var i = 0; i < list.length; i++) {
+      if (!list[i].ok) continue;
+      if (on) S.sel[list[i].key] = true; else delete S.sel[list[i].key];
+    }
+  }
+  function shownTitles() { return S.titles.filter(function (vm) { return vm.shown; }); }
+  function kindList(vms, kind) {
+    var out = [];
+    for (var i = 0; i < vms.length; i++) out = out.concat(vms[i].ok[kind]);
+    return out;
+  }
+
+  function loadLibrary(refresh) {
+    S.libState = 'loading';
+    renderRows();
+    api('GET', '/api/library' + (refresh ? '?refresh=1' : ''), null, 240000, function (err, status, d) {
+      if (err || status !== 200 || !d) {
+        S.libState = 'error';
+        S.libError = err ? 'The console did not answer. Check that the payload is still running.'
+                         : ((d && d.error) || 'The console could not read its storage.');
+      } else {
+        S.libState = 'ready';
+        ingest(d);
+      }
+      renderRows();
+      paintAll();
+    });
+  }
+
+  function renderRows() {
+    var rows = $('rows');
+    clear(rows);
+    $('thead').hidden = S.libState !== 'ready' || !S.titles.length;
+    if (S.libState === 'loading') {
+      $('m-sub').textContent = 'Reading the console’s storage…';
+      rows.appendChild(el('div', {class: 'state', role: 'status'}, [
+        el('div', {class: 'spin'}),
+        el('p', {text: 'Reading the console’s storage. A big library can take a few seconds.'})]));
+      return;
+    }
+    if (S.libState === 'error') {
+      $('m-sub').textContent = 'Could not read the library';
+      rows.appendChild(el('div', {class: 'state', role: 'alert'}, [
+        el('h3', {text: 'Could not read the library'}),
+        el('p', {text: S.libError}),
+        el('button', {type: 'button', class: 'btn', text: 'Try again', onclick: function () { loadLibrary(true); }})]));
+      return;
+    }
+    if (!S.titles.length) {
+      $('m-sub').textContent = 'No titles found';
+      rows.appendChild(el('div', {class: 'state'}, [
+        el('h3', {text: 'No package files found'}),
+        el('p', {text: 'The payload copies the original .pkg files stored on the console, so titles that keep none cannot be backed up.'})]));
+      return;
+    }
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < S.titles.length; i++) frag.appendChild(buildRow(S.titles[i]));
+    rows.appendChild(frag);
+    rows.appendChild(el('div', {class: 'state', id: 'nomatch', hidden: true}, [el('p', {id: 'nomatch-text'})]));
+    applyFilter();
+  }
+
+  function noun(kind) { return kind === 'base' ? 'game' : (kind === 'update' ? 'update' : 'DLC'); }
+
+  function buildCell(vm, kind) {
+    var all = vm.kinds[kind], ok = vm.ok[kind], bad = all.length - ok.length;
+    if (!all.length) {
+      return el('span', {class: 'cell none', role: 'img', 'aria-label': 'No ' + noun(kind) + ' installed'}, '–');
+    }
+    if (!ok.length) {
+      return el('span', {class: 'cell bad k-' + kind, title: 'The package file is damaged or is not a valid .pkg'}, [
+        icon('warn'),
+        el('span', {class: 'c-txt'}, [el('span', {class: 'c-k', text: KIND_NAME[kind]}), el('b', {class: 'c-v', text: 'Unreadable'})])]);
+    }
+    var sub = '';
+    if (kind === 'dlc') sub = plural(ok.length, 'add-on', 'add-ons');
+    else if (ok.length > 1) sub = plural(ok.length, kind === 'base' ? 'game file' : 'update', kind === 'base' ? 'game files' : 'updates');
+    else if (ok[0].ver) sub = 'v' + ok[0].ver;
+    if (bad) sub += (sub ? ', ' : '') + bad + ' unreadable';
+    var input = el('input', {type: 'checkbox', class: 'v'});
+    var label = el('label', {class: 'cell k-' + kind + ' off'}, [
+      input, el('span', {class: 'box'}),
+      el('span', {class: 'c-txt'}, [
+        el('span', {class: 'c-k'}, [el('span', {class: 'sr', text: vm.name + ', '}), KIND_NAME[kind]]),
+        el('b', {class: 'c-v', text: fmtSize(sumSize(ok))}),
+        el('span', {class: 'c-s', text: sub})])]);
+    input.addEventListener('change', function () {
+      setList(ok, stateOf(ok) !== 'on');
+      changed([vm]);
+    });
+    vm.refs[kind] = {label: label, input: input};
+    return label;
+  }
+
+  function buildRow(vm) {
+    var rowInput = el('input', {type: 'checkbox', class: 'v', 'aria-label': 'Select every package of ' + vm.name});
+    var rowBox = el('label', {class: 'chk'}, [rowInput, el('span', {class: 'box'})]);
+    var chev = el('button', {type: 'button', class: 'chev', 'aria-expanded': 'false',
+                             'aria-label': 'Show the packages of ' + vm.name, title: 'Show the packages'}, icon('chev', 18));
+    var cells = el('div', {class: 'cells'});
+    for (var i = 0; i < KINDS.length; i++) cells.appendChild(buildCell(vm, KINDS[i]));
+    var meta = el('span', {class: 'm'}, [el('span', {text: vm.tid})]);
+    if (vm.storage && vm.storage !== 'int') meta.appendChild(el('span', {text: vm.storage === 'ext0' ? 'Extended storage' : 'Extended storage ' + vm.storage.slice(3)}));
+    var detail = el('div', {class: 'r-detail', hidden: true});
+    var row = el('div', {class: 'row'}, [
+      el('div', {class: 'r-main'}, [
+        rowBox,
+        el('div', {class: 'r-name'}, [el('span', {class: 'n', text: vm.name, title: vm.name}), meta]),
+        cells, chev]),
+      detail]);
+    if (!vm.valid.length) { rowInput.disabled = true; rowBox.style.opacity = '.35'; }
+    rowInput.addEventListener('change', function () {
+      setList(vm.valid, stateOf(vm.valid) !== 'on');
+      changed([vm]);
+    });
+    chev.addEventListener('click', function () {
+      var open = chev.getAttribute('aria-expanded') !== 'true';
+      chev.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open && !vm.built) buildDetail(vm);
+      detail.hidden = !open;
+      if (open) paintDetail(vm);
+    });
+    vm.row = row; vm.detail = detail; vm.rowBox = rowBox; vm.rowInput = rowInput;
+    paintRow(vm);
+    return row;
+  }
+
+  function itemTitle(it) {
+    if (it.kind === 'base') return 'Game';
+    if (it.kind === 'update') return 'Update' + (it.ver ? ' v' + it.ver : '');
+    return 'DLC: ' + (it.name || it.label || it.file);
+  }
+  function buildDetail(vm) {
+    vm.built = true; vm.itemRefs = [];
+    for (var i = 0; i < vm.items.length; i++) {
+      (function (it) {
+        var input = el('input', {type: 'checkbox', class: 'v', disabled: !it.ok});
+        var sub = it.ok ? (it.kind === 'dlc' && it.label ? it.label + ', ' : '') + it.file : 'Not a valid package file: ' + it.file;
+        var label = el('label', {class: 'item k-' + it.kind + (it.ok ? '' : ' bad') + ' is-off'}, [
+          el('span', {class: 'chk'}, [input, el('span', {class: 'box'})]),
+          el('span', {class: 'i-main'}, [el('b', {text: itemTitle(it)}), el('span', {text: sub})]),
+          el('span', {class: 'i-size', text: fmtSize(it.size)})]);
+        input.addEventListener('change', function () {
+          if (input.checked) S.sel[it.key] = true; else delete S.sel[it.key];
+          changed([vm]);
+        });
+        vm.itemRefs.push({it: it, label: label, input: input});
+        vm.detail.appendChild(label);
+      })(vm.items[i]);
+    }
+  }
+  function paintDetail(vm) {
+    if (!vm.built) return;
+    for (var i = 0; i < vm.itemRefs.length; i++) {
+      var r = vm.itemRefs[i], on = !!S.sel[r.it.key];
+      r.input.checked = on;
+      r.label.className = r.label.className.replace(/ is-(on|off)/, '') + (on ? ' is-on' : ' is-off');
+    }
+  }
+  function paintRow(vm) {
+    for (var i = 0; i < KINDS.length; i++) {
+      var ref = vm.refs[KINDS[i]];
+      if (!ref) continue;
+      var st = stateOf(vm.ok[KINDS[i]]);
+      ref.input.checked = st === 'on';
+      ref.input.indeterminate = st === 'part';
+      ref.label.className = 'cell k-' + KINDS[i] + ' ' + st;
+    }
+    var rs = stateOf(vm.valid);
+    vm.rowInput.checked = rs === 'on';
+    vm.rowInput.indeterminate = rs === 'part';
+    vm.rowBox.className = 'chk ' + rs;
+    paintDetail(vm);
+  }
+  function paintHead() {
+    var vms = shownTitles();
+    for (var i = 0; i < KINDS.length; i++) {
+      var kind = KINDS[i], list = kindList(vms, kind), st = stateOf(list);
+      var btn = document.querySelector('.th[data-kind="' + kind + '"]');
+      btn.className = 'th k-' + kind + ' ' + st;
+      btn.disabled = !list.length;
+      btn.setAttribute('aria-pressed', st === 'on' ? 'true' : (st === 'part' ? 'mixed' : 'false'));
+      $('tc-' + kind).textContent = list.length ? String(list.length) : '';
+      $('th-' + kind).textContent = list.length ? fmtSize(sumSize(list)) : 'none';
+    }
+  }
+  function changed(vms) {
+    for (var i = 0; i < vms.length; i++) paintRow(vms[i]);
+    paintHead();
+    paintSummary();
+  }
+  function paintAll() {
+    for (var i = 0; i < S.titles.length; i++) if (S.titles[i].row) paintRow(S.titles[i]);
+    paintHead();
+    paintSummary();
+    var sub = S.libState === 'ready' && S.titles.length ? (S.filter ? shownTitles().length + ' of ' + plural(S.titles.length, 'title', 'titles')
+                                                                 : plural(S.titles.length, 'title', 'titles') + ' on this console') : null;
+    if (sub) $('m-sub').textContent = sub;
+    var note = $('hidden-note');
+    note.hidden = !(S.libState === 'ready' && S.hidden > 0);
+    if (!note.hidden) {
+      note.textContent = plural(S.hidden, 'installed title has', 'installed titles have') +
+        ' no package file on the console, so ' + (S.hidden === 1 ? 'it' : 'they') + ' cannot be backed up as .pkg.';
+    }
+    $('sel-all').textContent = S.filter ? 'Select these' : 'Select everything';
+    $('sel-none').textContent = S.filter ? 'Clear these' : 'Clear selection';
+  }
+
+  function applyFilter() {
+    var q = S.filter.toLowerCase(), shown = 0;
+    for (var i = 0; i < S.titles.length; i++) {
+      var vm = S.titles[i];
+      vm.shown = !q || vm.search.indexOf(q) >= 0;
+      if (vm.row) vm.row.hidden = !vm.shown;
+      if (vm.shown) shown++;
+    }
+    var nm = $('nomatch');
+    if (nm) {
+      nm.hidden = shown > 0 || !S.titles.length;
+      $('nomatch-text').textContent = 'No title matches “' + S.filter + '”.';
+    }
+    paintAll();
+  }
+
+  /* ------------------------------------------------------------ destination */
+  function currentDrive() {
+    if (!S.drives) return null;
+    for (var i = 0; i < S.drives.length; i++) if (S.drives[i].path === S.dest.usb) return S.drives[i];
+    return null;
+  }
+  function loadDrives() {
+    api('GET', '/api/usb', null, 15000, function (err, status, d) {
+      S.drives = (!err && status === 200 && d && d.drives) ? d.drives : [];
+      if (!currentDrive() || !currentDrive().mounted) {
+        var pick = null, i;
+        for (i = 0; i < S.drives.length && !pick; i++) if (S.drives[i].mounted) pick = S.drives[i];
+        S.dest.usb = pick ? pick.path : (S.drives.length ? S.drives[0].path : '');
+      }
+      renderDrives();
+      paintSummary();
+    });
+  }
+  function renderDrives() {
+    var box = $('drives');
+    clear(box);
+    if (S.drives === null) return;
+    var plugged = S.drives.filter(function (d) { return d.mounted; });
+    if (!plugged.length) {
+      box.appendChild(el('p', {class: 'hint', text: 'No USB drive detected. Plug one into the console, wait a few seconds, then press Refresh drives.'}));
+      return;
+    }
+    plugged.forEach(function (d) {
+      var picked = d.path === S.dest.usb;
+      var name = d.total > 0 ? fmtSize(d.total) + ' drive' : 'USB drive';
+      var sub = d.path.replace('/mnt/', '');
+      if (d.free >= 0) sub += ', ' + fmtSize(d.free) + ' free';
+      var main = el('span', {class: 'd-main'}, [el('b', {text: name}), el('span', {text: sub})]);
+      if (d.fs === 'fat') main.appendChild(el('span', {class: 'd-warn', text: 'FAT32: files of 4 GB or more will not fit.'}));
+      var input = el('input', {type: 'radio', name: 'drive', value: d.path});
+      input.checked = picked;
+      input.addEventListener('change', function () {
+        S.dest.usb = d.path; savePrefs(); renderDrives(); paintSummary();
+      });
+      box.appendChild(el('label', {class: 'drive' + (picked ? ' sel' : '')}, [input, main]));
+    });
+  }
+
+  var FIELDS = {
+    'f-usb-folder': 'folder', 'f-ftp-host': 'host', 'f-ftp-port': 'port', 'f-ftp-user': 'user', 'f-ftp-pass': 'pass',
+    'f-ftp-folder': 'ftpFolder', 'f-http-url': 'url', 'f-http-method': 'method', 'f-http-user': 'hUser', 'f-http-pass': 'hPass'
+  };
+  function bindFields() {
+    Object.keys(FIELDS).forEach(function (id) {
+      var key = FIELDS[id], node = $(id);
+      node.value = S.dest[key];
+      var on = function () { S.dest[key] = node.value; savePrefs(); clearTest(); paintSummary(); };
+      node.addEventListener('input', on);
+      node.addEventListener('change', on);
+    });
+    [['o-folder', 'per_game'], ['o-verify', 'verify'], ['o-skip', 'skip_existing']].forEach(function (p) {
+      var node = $(p[0]);
+      node.checked = S.opts[p[1]];
+      node.addEventListener('change', function () { S.opts[p[1]] = node.checked; savePrefs(); });
+    });
+    var btns = $('seg').getElementsByTagName('button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function () { setType(this.getAttribute('data-type')); });
+    }
+  }
+  function setType(type) {
+    S.dest.type = type;
+    savePrefs();
+    var btns = $('seg').getElementsByTagName('button');
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-type') === type ? 'true' : 'false');
+    $('pane-usb').hidden = type !== 'usb';
+    $('pane-ftp').hidden = type !== 'ftp';
+    $('pane-http').hidden = type !== 'http';
+    $('pane-dl').hidden = type !== 'dl';
+    $('test-wrap').hidden = type === 'dl';   /* nothing to test and no copy options when the browser does the saving */
+    $('opts-wrap').hidden = type === 'dl';
+    S.startError = '';
+    clearTest();
+    paintSummary();
+  }
+  function clearTest() { var m = $('test-msg'); m.textContent = ''; m.className = 'test-msg'; }
+
+  function destBody() {
+    var d = S.dest;
+    if (d.type === 'usb') return {type: 'usb', usb: d.usb, folder: trim(d.folder)};
+    if (d.type === 'ftp') {
+      var o = {type: 'ftp', host: trim(d.host), user: d.user, pass: d.pass, folder: trim(d.ftpFolder)};
+      if (trim(d.port)) o.port = parseInt(trim(d.port), 10);
+      return o;
+    }
+    return {type: 'http', url: trim(d.url), method: d.method, user: d.hUser, pass: d.hPass};
+  }
+  function destProblem() {
+    var d = S.dest;
+    if (d.type === 'dl') return '';
+    if (d.type === 'usb') {
+      var drv = currentDrive();
+      if (!drv || !drv.mounted) return 'Plug in a USB drive and press Refresh drives.';
+      return '';
+    }
+    if (d.type === 'ftp') {
+      if (!isIPv4(trim(d.host))) return 'Enter the FTP server’s IP address, for example 192.168.1.50.';
+      var p = trim(d.port);
+      if (p && !(/^\d+$/.test(p) && +p >= 1 && +p <= 65535)) return 'The port is a number from 1 to 65535.';
+      return '';
+    }
+    var u = trim(d.url);
+    if (/^https:/i.test(u)) return 'HTTPS is not supported. Use a plain http:// address.';
+    if (!/^http:\/\/\d{1,3}(\.\d{1,3}){3}/i.test(u)) return 'Enter the upload address with an IP address, for example http://192.168.1.50:8080/upload.';
+    return '';
+  }
+
+  function runTest() {
+    if (S.testing) return;
+    var problem = destProblem(), m = $('test-msg');
+    if (problem) { m.textContent = problem; m.className = 'test-msg bad'; return; }
+    S.testing = true;
+    $('test').disabled = true;
+    $('test').textContent = 'Testing…';
+    m.textContent = ''; m.className = 'test-msg';
+    api('POST', '/api/test', {dest: destBody()}, 70000, function (err, status, d) {
+      S.testing = false;
+      $('test').disabled = false;
+      $('test').textContent = 'Test connection';
+      if (err) { m.textContent = 'The console did not answer.'; m.className = 'test-msg bad'; return; }
+      m.textContent = (d && (d.message || d.error)) || 'The test failed.';
+      m.className = 'test-msg ' + (d && d.ok ? 'ok' : 'bad');
+    });
+  }
+
+  /* ------------------------------------------------------------ summary and start */
+  function totals() {
+    var t = {n: 0, bytes: 0, big: 0, kind: {base: {n: 0, b: 0}, update: {n: 0, b: 0}, dlc: {n: 0, b: 0}}};
+    for (var k in S.sel) {
+      if (!S.sel.hasOwnProperty(k)) continue;
+      var e = S.byKey[k];
+      if (!e) continue;
+      t.n++; t.bytes += e.it.size;
+      t.kind[e.it.kind].n++; t.kind[e.it.kind].b += e.it.size;
+      if (e.it.size >= 4294967296) t.big++;
+    }
+    return t;
+  }
+  function jobRunning() { return !!(S.job && S.job.state === 'running'); }
+  function dlBusy() { return !!(S.dl.open && S.dl.data && S.dl.data.streams > 0); }
+  function startBlocker() {
+    var t = totals();
+    if (S.dest.type === 'dl') {
+      if (!t.n) return 'Select at least one package.';
+      if (dlBusy()) return 'A download is in progress. Wait for it to finish, or stop it first.';
+      return '';
+    }
+    if (jobRunning()) return 'A backup is running. Wait for it to finish or cancel it.';
+    if (!t.n) return 'Select at least one package.';
+    return destProblem();
+  }
+  function paintSummary() {
+    var t = totals();
+    KINDS.forEach(function (k) {
+      var d = $('s-' + k);
+      clear(d);
+      if (t.kind[k].n) append(d, [el('b', {text: String(t.kind[k].n)}), fmtSize(t.kind[k].b)]);
+      else d.textContent = 'none';
+    });
+    document.querySelector('.kinds').hidden = !t.n;
+    var total = $('total');
+    clear(total);
+    if (t.n) {
+      total.appendChild(document.createTextNode(fmtSize(t.bytes)));
+      total.appendChild(el('small', {text: plural(t.n, 'file', 'files')}));
+    } else {
+      total.textContent = 'Nothing selected';
+    }
+
+    var warn = '', d = S.dest;
+    if (d.type === 'usb') {
+      var drv = currentDrive();
+      if (drv && drv.mounted && drv.fs === 'fat' && t.big) {
+        warn = 'This drive uses FAT32, which cannot store files of 4 GB or more. ' + plural(t.big, 'selected file is', 'selected files are') +
+               ' too big. Format the drive as exFAT.';
+      } else if (drv && drv.mounted && drv.free >= 0 && t.bytes > drv.free) {
+        warn = 'The selection is ' + fmtSize(t.bytes) + ' but the drive has ' + fmtSize(drv.free) + ' free.' +
+               (S.opts.skip_existing ? ' Files that are already there will not need space.' : '');
+      }
+    }
+    var w = $('warn');
+    w.hidden = !warn;
+    w.textContent = warn;
+
+    var why = $('why'), block = startBlocker();
+    var toDevice = S.dest.type === 'dl';
+    $('start').disabled = !!block || S.starting;
+    $('start').textContent = S.starting ? (toDevice ? 'Preparing…' : 'Starting…') : (toDevice ? 'Download to this device' : 'Start backup');
+    clear(why);
+    if (S.startError) { why.textContent = S.startError; why.className = 'hint why bad'; }
+    else {
+      why.className = 'hint why';
+      why.appendChild(document.createTextNode(block));
+      if (block && !jobRunning() && t.n && destProblem()) {
+        why.appendChild(el('button', {type: 'button', class: 'btn quiet jump', text: 'Go to Save to',
+          onclick: function () { $('h-dest').scrollIntoView(true); }}));
+      }
+    }
+  }
+
+  function selectedKeys() {
+    var keys = [];
+    for (var i = 0; i < S.titles.length; i++) {
+      var vm = S.titles[i];
+      for (var j = 0; j < vm.items.length; j++) if (S.sel[vm.items[j].key]) keys.push(vm.items[j].key);
+    }
+    return keys;
+  }
+  function start(force) {
+    if (S.dest.type === 'dl') { startDl(); return; }
+    if (S.starting || startBlocker()) return;
+    S.starting = true; S.startError = '';
+    paintSummary();
+    var body = {dest: destBody(), items: selectedKeys(),
+                options: {per_game: S.opts.per_game, verify: S.opts.verify, skip_existing: S.opts.skip_existing}};
+    if (force) body.force = true;
+    api('POST', '/api/start', body, 30000, function (err, status, d) {
+      S.starting = false;
+      if (err) {
+        S.startError = 'The console did not answer. Check that the payload is still running.';
+      } else if (status === 200) {
+        S.runOpen = true; S.cancelling = false; S.job = null; S.scrollToRun = true;
+        fetchStatus();
+      } else if (status === 409 && d && d.needs_confirm) {
+        dialog({title: 'No USB drive found', body: d.error, ok: 'Continue anyway', cancel: 'Cancel'}, function (yes) { if (yes) start(true); });
+      } else if (status === 409) {
+        S.runOpen = true; fetchStatus();
+      } else {
+        S.startError = (d && d.error) || 'The backup could not be started.';
+      }
+      paintSummary();
+    });
+  }
+
+  /* ------------------------------------------------------------ download to this device */
+  /* The console only hands out links. The browser does the downloading and saving; this page watches the
+     console's own counters to show progress and, for "Download all", to start the next file when one is done. */
+  function dlQueued() { return S.dl.cur >= 0 || S.dl.queue.length > 0; }
+
+  function startDl() {
+    if (S.starting || startBlocker()) return;
+    S.starting = true; S.startError = '';
+    paintSummary();
+    api('POST', '/api/dl/start', {items: selectedKeys()}, 30000, function (err, status, d) {
+      S.starting = false;
+      if (err) S.startError = 'The console did not answer. Check that the payload is still running.';
+      else if (status === 200 && d && d.active) dlOpen(d, true);
+      else S.startError = (d && d.error) || 'The download could not be prepared.';
+      paintSummary();
+    });
+  }
+
+  function dlOpen(d, scroll) {
+    var s = S.dl;
+    clearTimeout(s.timer);
+    s.open = true; s.data = d; s.queue = []; s.cur = -1; s.seen = false; s.hist = []; s.sig = ''; s.lost = false;
+    s.scroll = !!scroll;
+    renderDl();
+    s.timer = setTimeout(dlPoll, 1000);
+  }
+
+  function dlShut() {
+    var s = S.dl;
+    clearTimeout(s.timer);
+    s.open = false; s.data = null; s.queue = []; s.cur = -1; s.sig = '';
+    renderDl();
+  }
+
+  /* after a reload, or when another device started the session, the console still has it */
+  function dlRestore() {
+    api('GET', '/api/dl', null, 10000, function (err, status, d) {
+      if (!err && status === 200 && d && d.active && !S.dl.open) dlOpen(d, false);
+    });
+  }
+
+  function dlPoll() {
+    var s = S.dl;
+    clearTimeout(s.timer);
+    if (S.stopped || !s.open) return;
+    api('GET', '/api/dl', null, 10000, function (err, status, d) {
+      if (S.stopped || !s.open) return;
+      if (err || status !== 200 || !d) {
+        s.lost = true;
+        renderDl();
+        s.timer = setTimeout(dlPoll, 2500);
+        return;
+      }
+      s.lost = false;
+      if (!d.active) {   /* closed on another device, expired, or the payload was restarted */
+        dlShut();
+        S.startError = 'The download links are no longer valid. Press the button again to prepare the files.';
+        paintSummary();
+        return;
+      }
+      s.data = d;
+      var now = Date.now();
+      s.hist.push({t: now, b: d.sent});
+      while (s.hist.length > 8 || (s.hist.length > 2 && now - s.hist[0].t > 9000)) s.hist.shift();
+      dlPump();
+      renderDl();
+      paintSummary();
+      s.timer = setTimeout(dlPoll, 1000);
+    });
+  }
+
+  function dlSpeed() {
+    var h = S.dl.hist;
+    if (h.length < 2) return 0;
+    var a = h[0], b = h[h.length - 1], dt = (b.t - a.t) / 1000, db = b.b - a.b;
+    return dt > 0 && db > 0 ? db / dt : 0;
+  }
+
+  /* Starts a download the way a click on the file's button would. */
+  function dlLaunch(i) {
+    var f = S.dl.data.files[i], a = document.createElement('a');
+    a.setAttribute('href', f.url);
+    a.setAttribute('download', f.name);
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  /* "Download all" goes one file at a time: the next one starts when the console reports the last one as sent. */
+  function dlPump() {
+    var s = S.dl, files = s.data.files;
+    if (s.cur >= 0) {
+      var st = files[s.cur] ? files[s.cur].state : 'sent';
+      if (st === 'sending') s.seen = true;
+      else if (st === 'sent' || s.seen) s.cur = -1;   /* finished, or broke off: carry on with the next one */
+    }
+    while (s.cur < 0 && s.queue.length) {
+      var i = s.queue.shift();
+      if (!files[i] || files[i].state === 'sent' || files[i].state === 'sending') continue;
+      s.cur = i; s.seen = false; s.t0 = Date.now();
+      dlLaunch(i);
+    }
+  }
+
+  function dlAll() {
+    var s = S.dl, d = s.data;
+    if (!d || dlQueued() || dlBusy()) return;
+    s.queue = [];
+    for (var i = 0; i < d.files.length; i++) if (d.files[i].state !== 'sent') s.queue.push(i);
+    s.cur = -1;
+    dlPump();
+    renderDl();
+  }
+
+  function dlClose() {
+    var go = function () {
+      dlShut();
+      api('POST', '/api/dl/cancel', {}, 10000, function () { paintSummary(); });
+    };
+    if (dlBusy() || dlQueued()) {
+      dialog({title: 'Stop the downloads?', body: 'Files that are already complete stay on your device. The one in progress is cut off, and the download links stop working.',
+              ok: 'Stop downloads', cancel: 'Keep going'}, function (yes) { if (yes) go(); });
+    } else {
+      go();
+    }
+  }
+
+  function buildDl(d) {
+    var s = S.dl, list = $('dl-list'), tp = $('dl-tape'), lg = $('dl-legend'), total = d.total || 1, kinds = {};
+    clear(list); clear(tp); clear(lg);
+    s.rows = []; s.tape = [];
+    for (var i = 0; i < d.files.length; i++) {
+      var f = d.files[i];
+      kinds[f.kind] = true;
+      var fill = el('i'), seg = el('div', {class: 'seg k-' + f.kind, title: f.label + ' (' + fmtSize(f.size) + ')'}, fill);
+      seg.style.flexGrow = String(Math.max(f.size, 1) / total * 1000);
+      tp.appendChild(seg);
+      s.tape.push({seg: seg, fill: fill});
+
+      var st = el('span', {class: 'dl-st'}), bar = el('i'), box = el('span', {class: 'dl-bar', hidden: true}, bar);
+      var get = el('a', {class: 'btn dl-get', href: f.url, download: f.name, text: 'Download'});
+      var row = el('div', {class: 'dl-row k-' + f.kind}, [
+        el('span', {class: 'dl-sw'}),
+        el('span', {class: 'dl-txt'}, [el('b', {text: f.label}), el('span', {class: 'dl-file', text: f.name}), st, box]),
+        el('span', {class: 'dl-size', text: fmtSize(f.size)}),
+        get]);
+      list.appendChild(row);
+      s.rows.push({row: row, st: st, bar: bar, box: box, get: get, last: ''});
+    }
+    KINDS.forEach(function (k) { if (kinds[k]) lg.appendChild(el('span', {class: 'k-' + k}, [el('b'), KIND_NAME[k]])); });
+  }
+
+  function renderDl() {
+    var s = S.dl, d = s.data, panel = $('dl');
+    if (!s.open || !d) { panel.hidden = true; return; }
+    panel.hidden = false;
+    if (s.scroll) { s.scroll = false; if (panel.scrollIntoView) panel.scrollIntoView(true); }
+    var sig = d.id + '|' + d.files.length;
+    if (sig !== s.sig) { s.sig = sig; buildDl(d); }
+
+    var n = d.files.length, got = 0, sent = 0, broken = 0, sending = [], i, f;
+    for (i = 0; i < n; i++) {
+      f = d.files[i];
+      got += f.got;
+      if (f.state === 'sent') sent++;
+      else if (f.state === 'sending') sending.push(f);
+      else if (f.state === 'partial') broken++;
+    }
+    var pct = d.total ? Math.min(100, Math.floor(got * 100 / d.total)) : 0, busy = sending.length > 0, queued = dlQueued();
+    $('dl-pct').textContent = pct + '%';
+    $('dl-lost').hidden = !s.lost;
+
+    var title, now;
+    if (sent === n) { title = 'All files sent'; now = plural(n, 'file', 'files') + ', ' + fmtSize(d.total) + '.'; }
+    else if (busy) {
+      title = 'Sending to this device';
+      now = sending[0].label + (sending.length > 1 ? ' and ' + (sending.length - 1) + ' more' : '');
+    } else if (queued) { title = 'Waiting for your browser'; now = s.cur >= 0 && d.files[s.cur] ? d.files[s.cur].label : ''; }
+    else { title = sent ? 'Ready for the rest' : 'Ready to download'; now = plural(n, 'file', 'files') + ', ' + fmtSize(d.total) + '.'; }
+    $('dl-state').textContent = title;
+    $('dl-now').textContent = now;
+    $('dl-tape').setAttribute('aria-label', 'Overall progress ' + pct + ' percent, ' + sent + ' of ' + n + ' files sent');
+    document.title = busy ? pct + '% | ' + BASE_TITLE : (jobRunning() ? document.title : BASE_TITLE);
+
+    var line = 'Sent ' + fmtSize(got) + ' of ' + fmtSize(d.total);
+    var speed = dlSpeed();
+    if (busy && speed > 0) {
+      line += ' at ' + fmtSize(speed) + '/s.';
+      var eta = (d.total - got) / speed;
+      line += eta < 60 ? ' Less than a minute left.' : ' About ' + fmtLeft(eta) + ' left.';
+    } else {
+      line += '.';
+    }
+    $('dl-line').textContent = line;
+    $('dl-hint').hidden = sent === n;
+
+    var help = '';
+    if (s.cur >= 0 && !s.seen && Date.now() - s.t0 > 15000 && d.files[s.cur]) {
+      help = 'Waiting for your browser to start ' + d.files[s.cur].name + '. If it asks for permission to download several files, choose Allow. ' +
+             'If nothing happens, press Download on that file.';
+    } else if (broken && !busy && !queued) {
+      help = plural(broken, 'file stopped', 'files stopped') + ' before the end. Press Try again on ' + (broken === 1 ? 'it' : 'them') + '.';
+    }
+    $('dl-help').hidden = !help;
+    $('dl-help').textContent = help;
+
+    var all = $('dl-all');
+    all.hidden = n < 2 || sent === n;
+    all.disabled = queued || busy;
+    all.textContent = queued ? 'Downloading all…' : (sent ? 'Download the rest' : 'Download all');
+    var close = $('dl-close');
+    close.textContent = busy || queued ? 'Stop downloads' : 'Close';
+    close.className = 'btn' + (busy || queued ? ' danger' : '');
+
+    for (i = 0; i < n; i++) {
+      f = d.files[i];
+      var r = s.rows[i], tp = s.tape[i], frac = f.size ? Math.min(100, f.got * 100 / f.size) : 0;
+      var key = f.state + '|' + Math.round(frac * 10) + '|' + (i === s.cur ? 'q' : '');
+      if (r.last === key) continue;
+      r.last = key;
+      r.row.className = 'dl-row k-' + f.kind + ' s-' + f.state;
+      r.st.textContent = f.state === 'sending' ? 'Sending, ' + Math.floor(frac) + '%'
+        : f.state === 'sent' ? 'Sent'
+        : f.state === 'partial' ? 'Stopped at ' + Math.floor(frac) + '%'
+        : (i === s.cur ? 'Waiting for your browser…' : 'Ready');
+      r.box.hidden = !(f.state === 'sending' || f.state === 'partial');
+      r.bar.style.width = frac + '%';
+      r.get.textContent = f.state === 'sent' ? 'Download again' : (f.state === 'partial' ? 'Try again' : 'Download');
+      tp.fill.style.width = (f.state === 'sent' ? 100 : frac) + '%';
+      tp.seg.className = 'seg k-' + f.kind + (f.state === 'sending' ? ' running' : '');
+    }
+  }
+
+  /* ------------------------------------------------------------ progress */
+  var pollTimer = 0, tapeSig = '', tape = [], fileRows = [], logLen = -1;
+  var STATE_TEXT = {pending: 'Waiting', running: 'Copying', verifying: 'Checking the copy', done: 'Copied',
+                    skipped: 'Already there, skipped', failed: 'Failed', cancelled: 'Cancelled', not_run: 'Not started'};
+
+  function fetchStatus() {
+    clearTimeout(pollTimer);
+    if (S.stopped) return;
+    api('GET', '/api/status', null, 10000, function (err, status, d) {
+      if (S.stopped) return;
+      if (err || status !== 200 || !d) {
+        S.lost = true;
+        renderRun();
+        pollTimer = setTimeout(fetchStatus, 2500);
+        return;
+      }
+      var prev = S.job;
+      var wasLost = S.lost;
+      S.lost = false;
+      S.job = d;
+      if (wasLost) api('GET', '/api/info', null, 10000, function (e2, st2, d2) {
+        if (!e2 && st2 === 200 && d2) { S.info = d2; showNet(d2); }
+      });
+      if (d.state === 'running') { if (!prev || prev.state !== 'running') S.cancelling = false; S.runOpen = true; }
+      else if (prev && prev.state === 'running') { S.runOpen = true; S.cancelling = false; }
+      renderRun();
+      paintSummary();
+      if (d.state === 'running') pollTimer = setTimeout(fetchStatus, 1000);
+    });
+  }
+
+  /* The console replaces its web server socket when the network drops, comes back or changes address. */
+  function showNet(d) {
+    var n = (d && d.restarts) || 0, p = $('net-note');
+    p.hidden = !n;
+    if (n) p.textContent = 'The console restarted its web server ' + plural(n, 'time', 'times') +
+      ' after the network dropped or changed. Last: ' + (d.restart_why || 'unknown') + '. A copy that was running is not affected.';
+  }
+
+  function countsText(j) {
+    var parts = [plural(j.files_done, 'file', 'files') + ' copied'];
+    if (j.files_skipped) parts.push(j.files_skipped + ' skipped');
+    if (j.files_failed) parts.push(j.files_failed + ' failed');
+    return parts.join(', ');
+  }
+
+  function buildRun(j) {
+    var t = $('tape'), fl = $('flist'), total = j.total_bytes || 1, kinds = {}, i;
+    clear(t); clear(fl);
+    tape = []; fileRows = [];
+    for (i = 0; i < j.tasks.length; i++) {
+      var tk = j.tasks[i];
+      kinds[tk.kind] = true;
+      var fill = el('i');
+      var seg = el('div', {class: 'seg k-' + tk.kind}, fill);
+      seg.style.flexGrow = String(Math.max(tk.size, 1) / total * 1000);
+      t.appendChild(seg);
+      tape.push({seg: seg, fill: fill, last: ''});
+
+      var ico = el('span', {class: 'ico'}), st = el('span', {class: 'st'}), sz = el('span', {class: 'sz'});
+      var nm = el('span', {class: 'nm'}, [tk.label, st]);
+      var row = el('div', {class: 'fi'}, [ico, nm, sz]);
+      fl.appendChild(row);
+      fileRows.push({row: row, ico: ico, st: st, sz: sz, last: ''});
+    }
+    var lg = $('legend');
+    clear(lg);
+    KINDS.forEach(function (k) {
+      if (kinds[k]) lg.appendChild(el('span', {class: 'k-' + k}, [el('b'), KIND_NAME[k]]));
+    });
+    lg.appendChild(el('span', {class: 'l-skip', id: 'lg-skip', hidden: true}, [el('b'), 'Already there']));
+    lg.appendChild(el('span', {class: 'l-fail', id: 'lg-fail', hidden: true}, [el('b'), 'Failed']));
+    logLen = -1;
+  }
+
+  function iconFor(state) {
+    if (state === 'done') return icon('check');
+    if (state === 'failed') return icon('x');
+    if (state === 'skipped') return icon('skip');
+    return el('span', {class: 'dot'});
+  }
+
+  function renderRun() {
+    var j = S.job, run = $('run'), last = $('last');
+    $('lost').hidden = !(S.lost && (jobRunning() || S.runOpen));
+    if (!j || j.state === 'idle') { run.hidden = true; last.hidden = true; document.title = BASE_TITLE; return; }
+    var running = j.state === 'running';
+    if (!S.runOpen && !running) {
+      run.hidden = true; last.hidden = false;
+      document.title = BASE_TITLE;
+      $('last-text').textContent = j.state === 'done' ? 'Last backup finished: ' + countsText(j) + '.'
+        : j.state === 'cancelled' ? 'Last backup was cancelled: ' + countsText(j) + '.'
+        : j.state === 'failed' ? 'Last backup stopped: ' + (j.msg || 'see details') : 'Last backup finished with errors: ' + countsText(j) + '.';
+      return;
+    }
+    last.hidden = true; run.hidden = false;
+    if (S.scrollToRun) { S.scrollToRun = false; if (run.scrollIntoView) run.scrollIntoView(true); }
+
+    var sig = j.tasks.length + '|' + j.total_bytes + '|' + (j.tasks.length ? j.tasks[0].rel : '');
+    if (sig !== tapeSig) { tapeSig = sig; buildRun(j); }
+
+    var pct = j.total_bytes ? Math.min(100, Math.floor(j.done_bytes * 100 / j.total_bytes)) : (j.state === 'done' ? 100 : 0);
+    $('run-pct').textContent = pct + '%';
+    var title, now = '';
+    if (running) {
+      title = j.current >= 0 ? 'Copying file ' + (j.current + 1) + ' of ' + j.files_total : 'Getting ready';
+      now = j.current >= 0 && j.tasks[j.current] ? j.tasks[j.current].label : 'Connecting to the destination…';
+      document.title = pct + '% | ' + BASE_TITLE;
+    } else {
+      document.title = BASE_TITLE;
+      if (j.state === 'done') { title = 'Backup finished'; now = countsText(j) + '.'; }
+      else if (j.state === 'done_with_errors') { title = 'Finished with errors'; now = countsText(j) + '.'; }
+      else if (j.state === 'cancelled') { title = 'Backup cancelled'; now = countsText(j) + '.'; }
+      else { title = 'Backup stopped'; now = j.msg || ''; }
+    }
+    $('run-state').textContent = title;
+    $('run-now').textContent = now;
+    $('tape').setAttribute('aria-label', 'Overall progress ' + pct + ' percent, ' + j.files_done + ' of ' + j.files_total + ' files copied');
+
+    var line = '';
+    if (running) {
+      line = 'Copied ' + fmtSize(j.done_bytes) + ' of ' + fmtSize(j.total_bytes);
+      if (j.speed > 0) line += ' at ' + fmtSize(j.speed) + '/s';
+      line += '.';
+      if (j.eta_s >= 0) line += j.eta_s < 60 ? ' Less than a minute left.' : ' About ' + fmtLeft(j.eta_s) + ' left.';
+      line += ' Elapsed ' + fmtClock(j.elapsed_ms / 1000) + '.';
+    } else if (j.total_bytes) {
+      line = 'Copied ' + fmtSize(j.done_bytes) + ' of ' + fmtSize(j.total_bytes) + ' in ' + fmtClock(j.elapsed_ms / 1000) + '.';
+    }
+    $('run-line').textContent = line;
+    $('run-hint').hidden = !running;
+
+    var cancel = $('run-cancel');
+    cancel.hidden = !running;
+    cancel.disabled = S.cancelling;
+    cancel.textContent = S.cancelling ? 'Cancelling…' : 'Cancel backup';
+    $('run-close').hidden = running;
+
+    var anySkip = false, anyFail = false, failures = [], i;
+    for (i = 0; i < j.tasks.length && i < tape.length; i++) {
+      var tk = j.tasks[i], tp = tape[i], fr = fileRows[i];
+      var frac = tk.state === 'done' || tk.state === 'verifying' ? 100 : (tk.size ? Math.min(100, tk.done * 100 / tk.size) : 0);
+      var key = tk.state + '|' + Math.round(frac * 10) + '|' + tk.err;
+      if (tk.state === 'skipped') anySkip = true;
+      if (tk.state === 'failed') { anyFail = true; failures.push(tk); }
+      if (tp.last !== key) {
+        tp.last = key;
+        tp.seg.className = 'seg k-' + tk.kind + ' ' + tk.state;
+        tp.fill.style.width = (tk.state === 'running' || tk.state === 'verifying' || tk.state === 'done' ? frac : 0) + '%';
+        tp.seg.title = tk.label + ' (' + fmtSize(tk.size) + '): ' + STATE_TEXT[tk.state];
+      }
+      var fkey = tk.state + '|' + (tk.state === 'running' ? Math.floor(frac) : '') + '|' + tk.err;
+      if (fr.last !== fkey) {
+        fr.last = fkey;
+        fr.row.className = 'fi s-' + tk.state;
+        clear(fr.ico);
+        fr.ico.appendChild(iconFor(tk.state));
+        fr.st.textContent = tk.state === 'failed' ? 'Failed: ' + tk.err
+          : (tk.state === 'running' ? 'Copying, ' + Math.floor(frac) + '%' : STATE_TEXT[tk.state] + (tk.state === 'done' && tk.verified ? ', verified' : ''));
+        fr.sz.textContent = fmtSize(tk.size);
+      }
+    }
+    $('lg-skip').hidden = !anySkip;
+    $('lg-fail').hidden = !anyFail;
+    $('only-wrap').hidden = !anyFail;
+    var only = $('only-problems').checked && anyFail;
+    for (i = 0; i < fileRows.length; i++) fileRows[i].row.hidden = only && j.tasks[i] && j.tasks[i].state !== 'failed';
+
+    var rf = $('run-fail');
+    rf.hidden = !failures.length && !(j.state === 'failed' && j.msg);
+    clear(rf);
+    if (j.state === 'failed' && j.msg) rf.appendChild(el('p', {text: j.msg}));
+    for (i = 0; i < failures.length && i < 3; i++) rf.appendChild(el('p', {text: failures[i].label + ': ' + failures[i].err}));
+    if (failures.length > 3) rf.appendChild(el('p', {text: 'And ' + (failures.length - 3) + ' more. Open Files to see them all.'}));
+
+    if ($('run-log').open && j.log && j.log.length !== logLen) {
+      var lg = $('log'), atEnd = lg.scrollTop + lg.clientHeight >= lg.scrollHeight - 8;
+      clear(lg);
+      for (i = 0; i < j.log.length; i++) lg.appendChild(el('div', {text: j.log[i]}));
+      logLen = j.log.length;
+      if (atEnd) lg.scrollTop = lg.scrollHeight;
+    }
+  }
+
+  function cancelJob() {
+    S.cancelling = true;
+    renderRun();
+    api('POST', '/api/cancel', {}, 15000, function () { fetchStatus(); });
+  }
+
+  /* ------------------------------------------------------------ boot */
+  function showFatal(title, text) {
+    var f = $('fatal');
+    clear(f);
+    f.appendChild(el('h2', {text: title}));
+    f.appendChild(el('p', {text: text}));
+    f.hidden = false;
+  }
+
+  function wire() {
+    $('q').addEventListener('input', function () { S.filter = trim(this.value); applyFilter(); });
+    $('sel-all').addEventListener('click', function () {
+      var vms = shownTitles();
+      for (var i = 0; i < vms.length; i++) setList(vms[i].valid, true);
+      changed(vms);
+    });
+    $('sel-none').addEventListener('click', function () {
+      var vms = S.filter ? shownTitles() : S.titles;
+      for (var i = 0; i < vms.length; i++) setList(vms[i].items, false);
+      if (!S.filter) S.sel = {};
+      changed(S.titles);
+    });
+    $('rescan').appendChild(icon('refresh', 18));
+    $('rescan').addEventListener('click', function () { loadLibrary(true); });
+    var ths = document.querySelectorAll('.th');
+    for (var i = 0; i < ths.length; i++) {
+      ths[i].addEventListener('click', function () {
+        var list = kindList(shownTitles(), this.getAttribute('data-kind'));
+        setList(list, stateOf(list) !== 'on');
+        changed(S.titles);
+      });
+    }
+    $('usb-refresh').addEventListener('click', loadDrives);
+    $('test').addEventListener('click', runTest);
+    $('start').addEventListener('click', function () { start(false); });
+    $('run-cancel').addEventListener('click', cancelJob);
+    $('dl-all').addEventListener('click', dlAll);
+    $('dl-close').addEventListener('click', dlClose);
+    $('run-close').addEventListener('click', function () { S.runOpen = false; renderRun(); });
+    $('last-show').addEventListener('click', function () { S.runOpen = true; renderRun(); });
+    $('only-problems').addEventListener('change', renderRun);
+    $('run-log').addEventListener('toggle', function () { logLen = -1; renderRun(); });
+    $('quit').addEventListener('click', function () {
+      dialog({title: 'Stop the payload?', body: 'This page stops working until you send the payload to the console again.',
+              ok: 'Stop payload', cancel: 'Keep running'}, function (yes) {
+        if (!yes) return;
+        api('POST', '/api/quit', {}, 10000, function (err, status, d) {
+          if (!err && status === 200) {
+            S.stopped = true;
+            clearTimeout(pollTimer);
+            clearTimeout(S.dl.timer);
+            var m = document.querySelector('main');
+            clear(m);
+            m.appendChild(el('div', {class: 'fatal', role: 'status'}, [
+              el('h2', {text: 'The payload has stopped'}),
+              el('p', {text: 'Send the payload to the console again to use copili.'})]));
+            $('quit').hidden = true;
+          } else {
+            dialog({title: 'Could not stop the payload', body: (d && d.error) || 'The console did not answer.', ok: 'OK', noCancel: true}, function () {});
+          }
+        });
+      });
+    });
+  }
+
+  function boot() {
+    loadPrefs();
+    bindFields();
+    setType(S.dest.type);
+    wire();
+    $('where').textContent = 'Console at ' + location.host;
+    api('GET', '/api/info', null, 10000, function (err, status, d) {
+      if (err) {
+        S.libState = 'error';
+        S.libError = 'The console did not answer.';
+        showFatal('Cannot reach the console', 'Check that the payload is running and that this device is on the same network as the console.');
+        renderRows();
+        return;
+      }
+      if (status !== 200 || !d) {
+        showFatal('The console refused the request', (d && d.error) || 'Unexpected answer from the payload.');
+        return;
+      }
+      S.info = d;
+      $('ver').textContent = 'v' + d.version;
+      showNet(d);
+      var go = function () { loadLibrary(false); loadDrives(); fetchStatus(); dlRestore(); };
+      if (d.pin_required && !S.pin) {
+        askPin('', function (pin) {
+          if (pin === null) {
+            S.libState = 'error';
+            S.libError = 'A PIN is needed to read the library.';
+            showFatal('PIN required', 'This payload is protected by a PIN. Reload the page to enter it.');
+            renderRows();
+            return;
+          }
+          S.pin = pin;
+          session.set('pkgbk.pin', pin);
+          go();
+        });
+      } else {
+        go();
+      }
+    });
+    renderRows();
+    paintSummary();
+  }
+  boot();
+}());
+</script>
+</body>
+</html>

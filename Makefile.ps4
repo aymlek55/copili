@@ -1,0 +1,94 @@
+# Console build: produces copili.elf, the payload you send to a jailbroken PS4.
+#
+# Needs the PS4 payload SDK (https://github.com/ps4-payload-dev/sdk) and clang 18 with lld 18:
+#
+#     sudo apt-get install bash clang-18 lld-18 make               (socat is optional)
+#     wget https://github.com/ps4-payload-dev/sdk/releases/latest/download/ps4-payload-sdk.zip
+#     sudo unzip -d /opt ps4-payload-sdk.zip
+#
+#     export PS4_PAYLOAD_SDK=/opt/ps4-payload-sdk
+#     make -f Makefile.ps4                                  # builds copili.elf
+#     make -f Makefile.ps4 test PS4_HOST=192.168.1.20       # builds it, then sends it (port 9021)
+#
+# Without the SDK installed, tools/build-ps4.sh builds it from source first, then runs this file.
+#
+# Options, all optional (put them on the make command line):
+#
+#     PIN=1234     Ask for this PIN before the web page can list or copy anything.
+#                  4 to 32 letters or digits. Without it anyone on your network can use the page.
+#     PORT=8088    Port of the web page.
+#     NOTIFY=0     No on-screen notification.
+#     STATVFS=1    Check free space on the target drive before copying, and show drive sizes.
+#                  Uses statvfs() from the console's C library.
+#     FATCHECK=1   Warn about FAT32 drives (4 GiB file limit) before copying instead of when the
+#                  first big file fails. Uses statfs() from the SDK's own C library.
+#     LDADD=...    Extra linker arguments (none are needed with the SDK checked in the README).
+
+# A CFLAGS exported by your shell is meant for the PC compiler, not for this build.
+ifeq ($(origin CFLAGS),environment)
+CFLAGS :=
+endif
+
+ifndef PS4_PAYLOAD_SDK
+$(error PS4_PAYLOAD_SDK is not set. Install https://github.com/ps4-payload-dev/sdk, then run: export PS4_PAYLOAD_SDK=/opt/ps4-payload-sdk)
+endif
+include $(PS4_PAYLOAD_SDK)/toolchain/orbis.mk
+
+PS4_HOST ?= ps4
+PS4_PORT ?= 9021
+
+ELF  := copili.elf
+SRCS := $(wildcard src/*.c)
+HDRS := $(wildcard src/*.h)
+
+NOTIFY   ?= 1
+STATVFS  ?= 0
+FATCHECK ?= 0
+LDADD    ?=
+
+# The SDK's compiler defines __ORBIS__, which selects the console branches of the code.
+CFLAGS += -O2 -std=gnu11 -Wall -Wextra -Wno-unused-parameter
+
+ifdef PORT
+CFLAGS += -DPKGBK_HTTP_PORT=$(PORT)
+endif
+ifneq ($(NOTIFY),0)
+CFLAGS += -DPKGBK_NOTIFY=1
+endif
+ifeq ($(STATVFS),1)
+CFLAGS += -DPKGBK_HAVE_STATVFS=1
+endif
+ifeq ($(FATCHECK),1)
+CFLAGS += -DPKGBK_FATCHECK=1
+endif
+ifdef PIN
+ifeq ($(shell printf '%s' '$(PIN)' | grep -Ec '^[A-Za-z0-9]{4,32}$$'),0)
+$(error PIN must be 4 to 32 letters or digits)
+endif
+CFLAGS += -DPKGBK_PIN='"$(PIN)"'
+endif
+
+all: $(ELF)
+
+$(ELF): $(SRCS) $(HDRS)
+	$(CC) $(CFLAGS) $(SRCS) -o $@ $(LDADD)
+
+# Regenerate the embedded web page after editing web/index.html (needs python3).
+src/web_index.c: web/index.html tools/embed.py
+	python3 tools/embed.py web/index.html $@
+
+web: src/web_index.c
+
+# Build, then send to the console. The SDK's deploy tool needs socat; without it the plain
+# Python sender in tools/ does the same job.
+test: $(ELF)
+	@if command -v socat >/dev/null 2>&1; then \
+	    $(PS4_DEPLOY) -h $(PS4_HOST) -p $(PS4_PORT) $(ELF); \
+	else \
+	    python3 tools/send.py $(PS4_HOST) $(PS4_PORT) $(ELF); \
+	fi
+
+clean:
+	rm -f $(ELF)
+
+.PHONY: all web test clean

@@ -1,0 +1,62 @@
+# Not run on GitHub yet.
+# The "host" job repeats what was run by hand: both test suites against the PC build, and the first
+# one also with AddressSanitizer + UBSan and with ThreadSanitizer. (The ThreadSanitizer step was only run on
+# the machine used for development: the sysctl line is the usual remedy for GitHub's runners, not tried there.)
+# The "console" job repeats what was run by hand against ps4-payload-dev/sdk (commit 573b4a0):
+# build the SDK from source with `make DESTDIR=... install` (that step downloads nothing), then
+# `make -f Makefile.ps4`.
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the PC version
+        run: make && make asan && make tsan
+      - name: Check the embedded page is up to date
+        run: |
+          python3 tools/embed.py web/index.html /tmp/web_index.c
+          cmp /tmp/web_index.c src/web_index.c
+      - name: End-to-end tests (simulated console, FTP and HTTP servers)
+        run: python3 tests/run_tests.py build/copili-host
+      - name: Same tests with AddressSanitizer and UBSan
+        run: python3 tests/run_tests.py build/copili-asan
+      - name: Same tests with ThreadSanitizer
+        # Newer kernels randomise the address space more than ThreadSanitizer can handle.
+        run: |
+          sudo sysctl vm.mmap_rnd_bits=28
+          python3 tests/run_tests.py build/copili-tsan
+      - name: Install a browser for the page tests
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: Browser tests of the web page
+        run: python3 tests/ui_test.py build/copili-host
+
+  console:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the compiler the SDK needs
+        run: sudo apt-get update && sudo apt-get install -y bash clang-18 lld-18 llvm-18 make git
+      - name: Install the PS4 payload SDK
+        run: |
+          git clone --depth 1 https://github.com/ps4-payload-dev/sdk /tmp/ps4-sdk
+          sudo make -C /tmp/ps4-sdk DESTDIR=/opt/ps4-payload-sdk install
+      - name: Build copili.elf
+        run: make -f Makefile.ps4
+        env:
+          PS4_PAYLOAD_SDK: /opt/ps4-payload-sdk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: copili-elf
+          path: copili.elf
