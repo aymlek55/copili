@@ -40,6 +40,18 @@ def sfo(entries):
     return head + idx + key_tab + data_tab
 
 
+def _randbytes(rnd, n, chunk=1 << 24):
+    """rnd.randbytes(n), but in chunks: CPython's randbytes()/getrandbits() overflows a
+    C int internally once n reaches a couple hundred MiB (n * 8 bits stops fitting), which
+    a single big fixture file (big_mib=300 and up) hits directly."""
+    out = bytearray()
+    while n > 0:
+        take = min(n, chunk)
+        out += rnd.randbytes(take)
+        n -= take
+    return bytes(out)
+
+
 def pkg(content_id, sfo_fields, size, seed):
     """A PKG with a valid header ("\\x7fCNT", big endian), entry table and param.sfo entry."""
     sfo_bytes = sfo(sfo_fields)
@@ -63,7 +75,7 @@ def pkg(content_id, sfo_fields, size, seed):
     body[sfo_off:sfo_off + len(sfo_bytes)] = sfo_bytes
     rnd = random.Random(seed)
     tail_start = 0x2100
-    body[tail_start:] = rnd.randbytes(len(body) - tail_start)
+    body[tail_start:] = _randbytes(rnd, len(body) - tail_start)
     return bytes(body)
 
 
